@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio Web & HTML: Dal Sito Aziendale al Codice</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google ad alta leggibilità (Lexend / Atkinson Hyperlegible + Inter + JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Atkinson Hyperlegible', 'Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        indigoBrand: {
+                            800: '#3730a3',
+                            900: '#312e81',
+                            950: '#1e1b4b',
+                        },
+                        skyAccent: {
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        },
+                        amberWarm: {
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Stili Base & Modalità Facilitata DSA */
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            transition: background-color 0.25s ease, color 0.25s ease, font-size 0.2s ease, letter-spacing 0.2s ease;
+        }
+        /* Modalità Lettura Facilitata DSA */
+        body.dsa-mode {
+            background-color: #fdfbf7; /* Sfondo avorio caldo anti-abbagliamento */
+            color: #1e293b;
+            font-size: 1.1rem;
+            letter-spacing: 0.03em;
+            word-spacing: 0.08em;
+            line-height: 1.85;
+        }
+        body.dsa-mode p, body.dsa-mode li, body.dsa-mode td, body.dsa-mode th {
+            line-height: 1.85 !important;
+        }
+        body.dsa-mode .bg-white {
+            background-color: #fffef9 !important;
+        }
+
+        .card-hover {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(49, 46, 129, 0.16);
+            border-color: #0ea5e9;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-animate {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        .code-pill {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #eef2ff;
+            color: #3730a3;
+            padding: 0.12rem 0.45rem;
+            border-radius: 0.375rem;
+            font-weight: 700;
+            font-size: 0.9em;
+            border: 1px solid #c7d2fe;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Barra di Avanzamento & Strumenti DSA Fissa in Alto -->
+    <div class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo / Titolo -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigoBrand-900 text-amberWarm-400 flex items-center justify-center font-mono font-bold text-sm shadow-sm">
+                    &lt;/&gt;
+                </div>
+                <span class="font-display font-bold text-slate-800 tracking-tight text-sm sm:text-base">Laboratorio Web &amp; HTML</span>
+                <br><span style="color:gray;font-size:0.85rem;">© Prof.ssa  Antonella Cancellara</span>
+            </div>
+
+            <!-- Controlli Accessibilità DSA + Progresso -->
+            <div class="flex flex-wrap items-center gap-3 justify-end">
+                <!-- Pulsante Modalità Lettura Facilitata -->
+                <button id="btn-dsa-toggle" onclick="toggleDsaMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs sm:text-sm font-bold transition" title="Attiva sfondo crema, caratteri più grandi e maggiore spaziatura">
+                    <span>&#128065;&#65039;</span>
+                    <span id="dsa-btn-label">Lettura Facilitata: OFF</span>
+                </button>
+
+                <!-- Barra Progresso -->
+                <div class="flex items-center gap-2.5">
+                    <span id="progress-label" class="text-xs sm:text-sm font-bold text-indigoBrand-900 whitespace-nowrap">0/7 completati</span>
+                    <div class="w-24 sm:w-36 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <button onclick="resetProgress()" title="Azzera progressi" class="text-xs text-slate-400 hover:text-slate-700 underline hidden sm:inline">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Hero Section -->
+    <header class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigoBrand-950 to-indigoBrand-900 text-white py-14 sm:py-20 px-4 sm:px-6">
+        <!-- Griglia decorativa di sfondo -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+            </svg>
+        </div>
+
+        <div class="relative max-w-5xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-800/80 border border-indigo-500/50 text-sky-300 text-xs sm:text-sm font-bold tracking-wide uppercase mb-5">
+                <span class="w-2 h-2 rounded-full bg-amberWarm-400 animate-pulse"></span>
+                Percorso Didattico Adattato &bull; Informatica e Web Design
+            </div>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl md:text-6xl tracking-tight mb-5 leading-tight">
+                DAL WEB AZIENDALE AL <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-amberWarm-400">CODICE HTML</span>
+            </h1>
+            <p class="max-w-3xl mx-auto text-slate-200 text-base sm:text-lg md:text-xl leading-relaxed mb-8">
+                Un percorso guidato passo dopo passo per capire <strong>come funziona un sito web</strong>, come si progetta per un'azienda e come si scrivono le prime pagine con i <strong>tag HTML</strong>. Con <strong>sintesi vocale</strong>, schede schematiche ed esercizi pratici!
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="#percorso-moduli" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-amberWarm-400 hover:bg-amberWarm-300 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-lg transition-all">
+                    Esplora i 7 Moduli
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </a>
+                <button onclick="openChallengeModal('simulator')" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-display font-semibold text-sm sm:text-base transition-all">
+                    <span>&#128187;</span>
+                    Palestra Tag HTML &amp; Quiz
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 space-y-16">
+
+        <!-- Sezione 1: Griglia dei 7 Moduli Didattici -->
+        <section id="percorso-moduli" class="scroll-mt-24">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step by Step &bull; Mappa Visiva</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-1">I 7 Moduli del Programma</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1">Apri ogni scheda per leggere gli schemi ad alta leggibilità oppure ascolta la spiegazione con il tasto <strong>Ascolta</strong>.</p>
+                </div>
+                <div class="text-xs font-semibold text-indigo-900 bg-indigo-50 px-3.5 py-2 rounded-xl border border-indigo-200 shadow-sm self-start sm:self-auto">
+                    &#128161; Suggerimento: usa il tasto <strong>Lettura Facilitata</strong> in alto per ingrandire i caratteri.
+                </div>
+            </div>
+
+            <!-- Griglia Cards Moduli -->
+            <div id="modules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Generato da JavaScript -->
+            </div>
+        </section>
+
+        <!-- Sezione 2: Tabella Comparativa Filtrabile (Siti, Rete & Tag HTML) -->
+        <section id="tabella-comparativa" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Schema Riassuntivo Rapido</span>
+                    <h2 class="font-display font-bold text-2xl text-slate-900 mt-1">Glossario &amp; Tag HTML a Colpo d'Occhio</h2>
+                    <p class="text-slate-600 text-sm mt-1">Filtra per argomento o cerca una parola chiave per ripassare subito concetti, ruoli e tag.</p>
+                </div>
+
+                <!-- Controlli Filtro e Ricerca -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200" role="group">
+                        <button type="button" onclick="filterTable('tutti')" id="btn-filter-tutti" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigoBrand-900 text-white shadow-sm transition">Tutti</button>
+                        <button type="button" onclick="filterTable('web')" id="btn-filter-web" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Web &amp; Rete</button>
+                        <button type="button" onclick="filterTable('ruoli')" id="btn-filter-ruoli" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Figure Web</button>
+                        <button type="button" onclick="filterTable('html')" id="btn-filter-html" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Tag HTML</button>
+                    </div>
+                    <input type="text" id="table-search" oninput="renderTable()" placeholder="Cerca tag o termine..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-52">
+                </div>
+            </div>
+
+            <!-- Tabella Responsiva -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-indigoBrand-900 text-white text-xs uppercase tracking-wider">
+                            <th class="py-3.5 px-4 font-bold">Elemento / Tag</th>
+                            <th class="py-3.5 px-4 font-bold">Categoria</th>
+                            <th class="py-3.5 px-4 font-bold">A cosa serve (Spiegazione semplice)</th>
+                            <th class="py-3.5 px-4 font-bold">Esempio Pratico</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison-tbody" class="divide-y divide-slate-200 text-sm text-slate-700">
+                        <!-- Righe generate da JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Sezione 3: Call-to-Action "Mettiti alla prova" -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigoBrand-950 via-indigoBrand-900 to-sky-900 text-white p-8 sm:p-12 shadow-xl">
+            <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+                <div class="max-w-2xl text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amberWarm-400/20 border border-amberWarm-400/40 text-amberWarm-300 text-xs font-bold uppercase tracking-wider mb-4">
+                        Laboratorio Pratico &bull; Nessun Errore di Battitura
+                    </div>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight mb-3">
+                        Mettiti alla prova
+                    </h2>
+                    <p class="text-indigo-100 text-base sm:text-lg leading-relaxed mb-2">
+                        <strong>Costruisci la tua pagina HTML con un clic</strong> nella Palestra Visuale (vedrai subito il risultato sullo schermo!) oppure allenati con il <strong>Quiz guidato da 14 domande</strong> con suggerimenti immediati.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 w-full sm:w-auto">
+                    <button onclick="openChallengeModal('simulator')" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-amberWarm-400 hover:bg-amberWarm-300 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-lg transition-transform active:scale-95">
+                        APRI PALESTRA HTML &rarr;
+                    </button>
+                    <button onclick="openChallengeModal('quiz')" class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-display font-semibold text-sm transition">
+                        Inizia il Quiz di Verifica
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-8 px-4 sm:px-6 text-slate-600 text-sm">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                <span class="font-display font-semibold text-slate-800">Percorso Didattico Adattato (DSA) - Il Web, l'Azienda e il Linguaggio HTML</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm text-slate-500">
+                <button onclick="showInfoToast('Font ad alta leggibilità Atkinson Hyperlegible, schemi a blocchi, parole chiave evidenziate e sintesi vocale integrata.')" class="hover:text-indigo-700 transition">Strumenti Compensativi</button>
+                <button onclick="showInfoToast('I progressi vengono salvati automaticamente sul tuo dispositivo senza inviare dati esterni.')" class="hover:text-indigo-700 transition">Salvataggio Locale</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALE TEORIA APPROFONDITA (Singolo Modulo) -->
+    <div id="theory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+        <div class="modal-animate bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <!-- Header Modale -->
+            <div class="bg-indigoBrand-900 text-white px-6 py-4 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span id="modal-badge" class="w-8 h-8 rounded-lg bg-amberWarm-400 text-slate-950 font-display font-extrabold flex items-center justify-center text-sm shrink-0">1</span>
+                    <h3 id="modal-title" class="font-display font-bold text-lg sm:text-xl leading-snug">Titolo Modulo</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- Pulsante Sintesi Vocale (TTS) -->
+                    <button id="tts-btn" onclick="toggleSpeakModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition" title="Leggi ad alta voce">
+                        <span>&#128266;</span>
+                        <span id="tts-label">Ascolta</span>
+                    </button>
+                    <button onclick="closeTheoryModal()" class="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-indigo-800 transition" aria-label="Chiudi">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Corpo Modale -->
+            <div id="modal-body" class="p-6 overflow-y-auto space-y-4 text-slate-800 text-base leading-relaxed">
+                <!-- Contenuto inserito dinamicamente -->
+            </div>
+
+            <!-- Footer Modale -->
+            <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                    <input type="checkbox" id="modal-checkbox" onchange="toggleCurrentModuleFromModal()" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                    <span class="text-sm font-bold text-slate-800">Ho capito questo modulo</span>
+                </label>
+                <div class="flex items-center gap-2">
+                    <button id="modal-next-btn" class="px-4 py-2 rounded-xl bg-indigoBrand-900 hover:bg-indigo-800 text-white text-sm font-bold transition">
+                        Modulo Successivo &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE LABORATORIO PRATICO (Palestra HTML Visuale + Quiz) -->
+    <div id="challenge-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+        <div class="modal-animate bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <!-- Header con Tab Switcher -->
+            <div class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button id="tab-sim-btn" onclick="switchChallengeTab('simulator')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-amberWarm-400 text-slate-950 transition">
+                        1. Palestra Visuale Tag HTML
+                    </button>
+                    <button id="tab-quiz-btn" onclick="switchChallengeTab('quiz')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-slate-800 text-slate-300 hover:text-white transition">
+                        2. Quiz Guidato (14 Domande)
+                    </button>
+                </div>
+                <button onclick="closeChallengeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Chiudi">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Pannello 1: Palestra Visuale HTML (Senza dover scrivere codice a mano) -->
+            <div id="panel-simulator" class="p-6 overflow-y-auto space-y-5">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+                    <h3 class="font-display font-bold text-indigo-950 text-base sm:text-lg">Costruisci la tua pagina HTML con un clic</h3>
+                    <p class="text-xs sm:text-sm text-indigo-900 mt-1">Scegli i tag HTML nei pulsanti qui sotto: vedrai subito <strong>il codice scritto correttamente</strong> a sinistra e <strong>come appare nel browser</strong> a destra!</p>
+                </div>
+
+                <!-- Selettori Visuali (Zero errori di battitura) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <!-- 1. Titolo -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">1. Dimensione Titolo</label>
+                        <select id="builder-heading" onchange="updateHtmlBuilder()" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800">
+                            <option value="h1">&lt;h1&gt; Grandissimo</option>
+                            <option value="h2">&lt;h2&gt; Medio</option>
+                            <option value="h6">&lt;h6&gt; Piccolissimo</option>
+                        </select>
+                    </div>
+
+                    <!-- 2. Formattazione testo -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">2. Stile Testo</label>
+                        <select id="builder-format" onchange="updateHtmlBuilder()" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800">
+                            <option value="b">&lt;b&gt; Grassetto</option>
+                            <option value="i">&lt;i&gt; Corsivo</option>
+                            <option value="u">&lt;u&gt; Sottolineato</option>
+                            <option value="s">&lt;s&gt; Sbarrato</option>
+                            <option value="tt">&lt;tt&gt; Monospazio</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Allineamento & Colore -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">3. Allineamento &amp; Colore</label>
+                        <select id="builder-align" onchange="updateHtmlBuilder()" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800">
+                            <option value="left|#000000">left + Nero (#000000)</option>
+                            <option value="center|#1d4ed8">center + Blu</option>
+                            <option value="right|#b91c1c">right + Rosso</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. Tipo di Lista -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">4. Tipo di Elenco</label>
+                        <select id="builder-list" onchange="updateHtmlBuilder()" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800">
+                            <option value="ul">&lt;ul&gt; Elenco Puntato</option>
+                            <option value="ol">&lt;ol&gt; Elenco Numerato</option>
+                            <option value="dl">&lt;dl&gt; Definizioni (dt/dd)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Area Doppia: Codice vs Risultato nel Browser -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Sinistra: Codice HTML -->
+                    <div class="rounded-2xl bg-slate-900 text-slate-100 p-4 flex flex-col justify-between border border-slate-700">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-3">
+                            <span class="text-xs font-mono font-bold text-amberWarm-400">index.html (Il Codice Scritto)</span>
+                            <span class="text-[11px] text-slate-400">Non case-sensitive</span>
+                        </div>
+                        <pre id="builder-code-output" class="font-mono text-xs sm:text-sm text-sky-300 overflow-x-auto leading-relaxed whitespace-pre-wrap"></pre>
+                    </div>
+
+                    <!-- Destra: Anteprima Browser -->
+                    <div class="rounded-2xl bg-white border-2 border-indigo-200 flex flex-col overflow-hidden">
+                        <div class="bg-slate-100 border-b border-slate-200 px-4 py-2 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                            <span id="browser-tab-title" class="ml-2 px-3 py-0.5 rounded-t-lg bg-white text-xs font-bold text-slate-700 border border-b-0 border-slate-200">Il Mio Sito Aziendale</span>
+                        </div>
+                        <div id="builder-preview-output" class="p-5 flex-1 text-slate-900 space-y-3">
+                            <!-- Anteprima renderizzata -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="builder-tip" class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm font-medium">
+                    Nota: Tutto quello che vedi nella finestra a destra si trova dentro il tag <strong>&lt;body&gt;</strong>, mentre il titolo nella scheda in alto si trova dentro <strong>&lt;head&gt; &rarr; &lt;title&gt;</strong>.
+                </div>
+            </div>
+
+            <!-- Pannello 2: Quiz di Verifica -->
+            <div id="panel-quiz" class="hidden p-6 overflow-y-auto space-y-5">
+                <div id="quiz-container" class="space-y-5">
+                    <!-- Domande generate via JS -->
+                </div>
+                <div id="quiz-result" class="hidden p-5 rounded-2xl bg-indigoBrand-900 text-white text-center space-y-3">
+                    <!-- Risultato finale -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifica Informativa -->
+    <div id="info-toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-xs sm:text-sm">
+    </div>
+
+    <script>
+        // ==========================================
+        // DATI DEI 7 MODULI DIDATTICI (ADATTATI DSA)
+        // ==========================================
+        const modulesData = [
+            {
+                id: 1,
+                title: "1. Il Sito Web e l'Azienda",
+                shortDesc: "Cos'è un sito web, quali vantaggi reali porta a un'azienda e cosa sono database, usabilità e sito responsivo.",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>`,
+                theory: `
+                    <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r-xl">
+                        <strong class="text-indigo-950 text-lg">Definizione chiave:</strong><br>
+                        Un <strong>sito web</strong> è un insieme di pagine collegate tra loro da <strong>link ipertestuali</strong>.
+                    </div>
+                    <h4 class="font-display font-bold text-slate-900 text-base mt-2">Vantaggi per un'azienda sul web:</h4>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>Dà <strong>prestigio</strong> all'azienda.</li>
+                        <li>Permette il <strong>commercio elettronico</strong> (vendere online).</li>
+                        <li>Offre <strong>visibilità ovunque e sempre</strong> (24 ore su 24).</li>
+                    </ul>
+                    <div class="bg-rose-50 border-l-4 border-rose-500 p-3.5 rounded-r-xl text-rose-950">
+                        <strong>&#9888;&#65039; Attenzione (Trabocchetto frequente):</strong> avere un sito web <u>NON</u> garantisce l'azzeramento delle spese fiscali!
+                    </div>
+                    <h4 class="font-display font-bold text-slate-900 text-base mt-2">3 Parole Fondamentali da Ricordare:</h4>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                            <strong>&#128451;&#65039; Database:</strong> serve a <strong>memorizzare e recuperare</strong> informazioni in modo ordinato e strutturato.
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                            <strong>&#128077; Usabilità:</strong> indica quanto un sito è <strong>facile da capire e navigare</strong> per gli utenti.
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                            <strong>&#128241; Sito Responsivo:</strong> è un sito che si <strong>adatta automaticamente</strong> alla dimensione dello schermo (smartphone, tablet o PC).
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                title: "2. Siti Statici vs Siti Dinamici",
+                shortDesc: "Differenza tra pagine fisse in HTML e siti interattivi con database e linguaggi di programmazione.",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>`,
+                theory: `
+                    <p>I siti web si dividono in <strong>due grandi categorie</strong>:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
+                        <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 space-y-2">
+                            <div class="inline-block px-2.5 py-0.5 rounded-md bg-sky-600 text-white text-xs font-bold uppercase">Categoria 1</div>
+                            <h4 class="font-display font-bold text-sky-950 text-lg">Siti Web Statici</h4>
+                            <ul class="list-disc pl-4 space-y-1.5 text-sm text-sky-950">
+                                <li>Sono <strong>pagine fisse</strong> collegate tra loro tramite link.</li>
+                                <li>Mostrano <strong>solo contenuti visivi</strong>: l'utente può solo leggere e navigare.</li>
+                                <li><strong>NON</strong> hanno collegamento a un database.</li>
+                                <li>Hanno <strong>costi molto bassi</strong>.</li>
+                                <li><strong>Come funzionano:</strong> il browser chiede la pagina al server, e il server restituisce direttamente un <strong>file HTML</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 space-y-2">
+                            <div class="inline-block px-2.5 py-0.5 rounded-md bg-amber-500 text-slate-950 text-xs font-bold uppercase">Categoria 2</div>
+                            <h4 class="font-display font-bold text-amber-950 text-lg">Siti Web Dinamici</h4>
+                            <ul class="list-disc pl-4 space-y-1.5 text-sm text-amber-950">
+                                <li><strong>Interagiscono attivamente</strong> con l'utente e cambiano in base alle richieste.</li>
+                                <li>Permettono <strong>e-commerce</strong> (acquisti), <strong>registrazioni</strong> e <strong>ricerche</strong>.</li>
+                                <li>Usano un <strong>database</strong>.</li>
+                                <li>Richiedono linguaggi complessi lato client e lato server (es. <strong>PHP, ASP, JavaScript</strong>).</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                title: "3. Progettare e Strutturare un Sito",
+                shortDesc: "Le 5 domande prima di iniziare, i 3 tipi di struttura (albero, griglia, multisequenziale) e le 5 fasi di lavoro.",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>`,
+                theory: `
+                    <h4 class="font-display font-bold text-indigo-950 text-base">Le 5 Domande Prima di Creare il Sito:</h4>
+                    <ol class="list-decimal pl-5 space-y-1.5 bg-indigo-50/70 p-4 rounded-xl border border-indigo-100">
+                        <li><strong>A quali utenti è rivolto?</strong> (<u>Prima domanda da porsi!</u> Principianti, esperti o <em>web surfer</em> che cercano contenuti veloci).</li>
+                        <li><strong>Cosa vogliamo comunicare?</strong> (Messaggio chiaro, basato sul <em>modello del bar</em>: cose e persone).</li>
+                        <li><strong>Come è organizzata la struttura?</strong> (Percorsi e gerarchia).</li>
+                        <li><strong>Dove lo pubblichiamo?</strong> (Scelta di dominio e hosting/housing).</li>
+                        <li><strong>Come pubblicizzarlo?</strong> (Indicizzazione, SEO e web marketing).</li>
+                    </ol>
+
+                    <h4 class="font-display font-bold text-indigo-950 text-base mt-3">I 3 Tipi di Struttura del Sito:</h4>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li><strong>Multisequenziale:</strong> segue un ordine (cronologico, logico o alfabetico).</li>
+                        <li><strong>A Griglia:</strong> simile alla multisequenziale, ma più schematica.</li>
+                        <li><strong>Gerarchica:</strong> ha la forma di un <strong>albero a livelli</strong>. Il <strong>Livello 1</strong> è sempre la <strong>Home Page</strong>.</li>
+                    </ul>
+
+                    <h4 class="font-display font-bold text-indigo-950 text-base mt-3">Le 5 Fasi di Realizzazione e il Layout:</h4>
+                    <p class="text-sm">1. <strong>Analisi del progetto</strong> &rarr; 2. <strong>Web Design</strong> (mappa e layout) &rarr; 3. <strong>Visual Design</strong> (grafica) &rarr; 4. <strong>Sviluppo</strong> (codice) &rarr; 5. <strong>Pubblicazione e Gestione</strong>.</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-bold mt-2">
+                        <div class="p-2.5 rounded-lg bg-indigo-900 text-white">Header (Testata in alto)</div>
+                        <div class="p-2.5 rounded-lg bg-sky-100 text-sky-950 border border-sky-300">Contenuto (Centro)</div>
+                        <div class="p-2.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-300">Sidebar (Barra laterale)</div>
+                        <div class="p-2.5 rounded-lg bg-slate-800 text-white">Footer (Piè di pagina)</div>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                title: "4. Pubblicazione, Rete, SEO e Figure Web",
+                shortDesc: "Dominio a 3 livelli, Hosting vs Housing, HTTP ed Errore 404, regole SEO e i 6 professionisti del web.",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>`,
+                theory: `
+                    <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200">
+                        <strong>Dominio Internet</strong> (es. <span class="code-pill">blog.miosito.net</span>):
+                        <ul class="list-disc pl-5 mt-1.5 space-y-1 text-sm">
+                            <li><strong>1&deg; Livello (TLD):</strong> <span class="code-pill">.net</span>, <span class="code-pill">.it</span>, <span class="code-pill">.com</span></li>
+                            <li><strong>2&deg; Livello:</strong> <span class="code-pill">miosito</span> (il nome del sito)</li>
+                            <li><strong>3&deg; Livello (Sottodominio):</strong> <span class="code-pill">blog</span> (una sezione del sito)</li>
+                        </ul>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
+                            <strong class="text-emerald-950">Hosting:</strong> server condiviso e gestito da un'azienda. Costa poco e <u>non richiede</u> grandi competenze tecniche.
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+                            <strong class="text-amber-950">Housing:</strong> server fisico ad <strong>uso esclusivo</strong> del cliente (per grandi volumi di traffico).
+                        </div>
+                    </div>
+
+                    <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                        <li><strong>Web Server e HTTP:</strong> le pagine sono salvate sui <em>web server</em>. Il browser invia l'URL usando il protocollo <strong>HTTP</strong>.</li>
+                        <li><strong>Errore 404:</strong> codice restituito dal server quando <strong>non trova la pagina</strong> richiesta.</li>
+                        <li><strong>Indicizzazione vs SEO:</strong> l'<em>indicizzazione</em> inserisce il sito nel database del motore di ricerca; la <strong>SEO</strong> sono le regole per farlo comparire tra i primi risultati.</li>
+                    </ul>
+
+                    <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-200 text-sm">
+                        <strong class="text-indigo-950 block mb-1">I 6 Professionisti del Web:</strong>
+                        <strong>Webmaster</strong> (amministra il sito e studia il mercato) &bull; <strong>Account manager</strong> (rapporti con i clienti) &bull; <strong>Copywriter</strong> (scrive i testi) &bull; <strong>Web designer</strong> (progetta la grafica) &bull; <strong>Web developer</strong> (scrive il codice e gestisce i database) &bull; <strong>Web marketer</strong> (promuove il sito).
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                title: "5. Cos'è l'HTML e la Struttura Base",
+                shortDesc: "Linguaggio di marcatura, regole dei tag, attributi, empty tag e divisione tra <head> e <body>.",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>`,
+                theory: `
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded-r-xl text-amber-950">
+                        <strong>Regola fondamentale:</strong> <strong>HTML</strong> (<em>Hyper Text Markup Language</em>) <u>NON</u> è un linguaggio di programmazione, ma un <strong>linguaggio di marcatura</strong>. Si scrive con un semplice <strong>editor di testo</strong>.
+                    </div>
+
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li><strong>Tag:</strong> comando racchiuso tra parentesi angolari <span class="code-pill">&lt; &gt;</span> che dice al browser come mostrare testi, immagini e tabelle.</li>
+                        <li><strong>Non è 'case sensitive':</strong> scrivere <span class="code-pill">&lt;HTML&gt;</span> o <span class="code-pill">&lt;html&gt;</span> è uguale (non distingue maiuscole e minuscole).</li>
+                        <li><strong>Attributo:</strong> informazione extra scritta dentro il tag di apertura che ne cambia l'aspetto o il comportamento.</li>
+                        <li><strong>Empty tag (Tag vuoto):</strong> tag senza contenuto e senza chiusura, ad esempio <span class="code-pill">&lt;br /&gt;</span>.</li>
+                    </ul>
+
+                    <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs sm:text-sm space-y-1.5">
+                        <div class="text-amber-300">&lt;html&gt; <span class="text-slate-400">&lt;!-- Racchiude tutta la pagina --&gt;</span></div>
+                        <div class="pl-4 text-sky-300">&lt;head&gt; <span class="text-slate-400">&lt;!-- Intestazione: metadati e &lt;title&gt; nella scheda browser --&gt;</span> &lt;/head&gt;</div>
+                        <div class="pl-4 text-emerald-300">&lt;body&gt; <span class="text-slate-400">&lt;!-- Corpo: TUTTO ciò che si vede sullo schermo --&gt;</span> &lt;/body&gt;</div>
+                        <div class="text-amber-300">&lt;/html&gt;</div>
+                    </div>
+                `
+            },
+            {
+                id: 6,
+                title: "6. Blocchi, Colori e Formattazione Testo",
+                shortDesc: "Differenza tra <p> e <div>, allineamenti, codici colore RGB esadecimali (#FFFFFF) e tag per il testo.",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>`,
+                theory: `
+                    <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                        <strong>Differenza tra <span class="code-pill">&lt;p&gt;</span> e <span class="code-pill">&lt;div&gt;</span>:</strong><br>
+                        Entrambi creano blocchi di testo, ma <span class="code-pill">&lt;p&gt;</span> aggiunge una <strong>riga vuota prima e dopo</strong> il testo, mentre <span class="code-pill">&lt;div&gt;</span> <strong>non aggiunge alcuna riga vuota</strong>.
+                    </div>
+
+                    <ul class="list-disc pl-5 space-y-1.5 text-sm">
+                        <li><strong>Attributo <span class="code-pill">align</span>:</strong> accetta 4 valori: <span class="code-pill">left</span>, <span class="code-pill">right</span>, <span class="code-pill">center</span>, <span class="code-pill">justify</span>.</li>
+                        <li><strong>Colori in HTML:</strong> si scrivono con il nome in inglese oppure in esadecimale (<strong>#</strong> + 6 cifre): Bianco = <span class="code-pill">#FFFFFF</span>, Nero = <span class="code-pill">#000000</span>.</li>
+                        <li><strong>Titoli (Intestazioni):</strong> da <span class="code-pill">&lt;h1&gt;</span> (grandissimo) fino a <span class="code-pill">&lt;h6&gt;</span> (piccolissimo).</li>
+                        <li><strong>Tag <span class="code-pill">&lt;font&gt;</span>:</strong> usa gli attributi <span class="code-pill">face</span> (carattere), <span class="code-pill">size</span> (dimensione da <strong>1 a 7</strong>) e <span class="code-pill">color</span>.</li>
+                    </ul>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-semibold pt-1">
+                        <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200"><span class="code-pill">&lt;b&gt;</span> &rarr; <b>Grassetto</b></div>
+                        <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200"><span class="code-pill">&lt;i&gt;</span> &rarr; <i>Corsivo</i></div>
+                        <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200"><span class="code-pill">&lt;u&gt;</span> &rarr; <u>Sottolineato</u></div>
+                        <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200"><span class="code-pill">&lt;s&gt;</span> o <span class="code-pill">&lt;strike&gt;</span> &rarr; <s>Sbarrato</s></div>
+                        <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200"><span class="code-pill">&lt;tt&gt;</span> &rarr; <tt>Monospazio</tt></div>
+                        <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200"><span class="code-pill">&lt;br /&gt;</span> &rarr; A capo</div>
+                    </div>
+                `
+            },
+            {
+                id: 7,
+                title: "7. Le 3 Tipologie di Liste in HTML",
+                shortDesc: "Come creare elenchi numerati (<ol>), elenchi puntati (<ul>) ed elenchi di definizione (<dl>).",
+                icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>`,
+                theory: `
+                    <p>In HTML esistono <strong>3 tipi di liste</strong> per organizzare gli elementi in modo ordinato:</p>
+                    <div class="space-y-3 my-2">
+                        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+                            <h4 class="font-bold text-indigo-950">1. Elenchi Numerati &rarr; <span class="code-pill">&lt;ol&gt;</span> (Ordered List)</h4>
+                            <p class="text-sm text-indigo-900 mt-1">Ordinati con numeri (1, 2, 3), lettere o numeri romani. Ogni singola voce usa il tag <span class="code-pill">&lt;li&gt;</span>.</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                            <h4 class="font-bold text-sky-950">2. Elenchi Puntati &rarr; <span class="code-pill">&lt;ul&gt;</span> (Unordered List)</h4>
+                            <p class="text-sm text-sky-900 mt-1">Non ordinati, con pallini o quadrati grazie all'attributo <span class="code-pill">type="disc"</span>, <span class="code-pill">"circle"</span> o <span class="code-pill">"square"</span>. Ogni voce usa <span class="code-pill">&lt;li&gt;</span>.</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                            <h4 class="font-bold text-amber-950">3. Elenchi di Definizione &rarr; <span class="code-pill">&lt;dl&gt;</span> (Definition List)</h4>
+                            <p class="text-sm text-amber-900 mt-1">Composti da coppie formate dal <strong>termine</strong> <span class="code-pill">&lt;dt&gt;</span> e dalla sua <strong>definizione</strong> <span class="code-pill">&lt;dd&gt;</span>.</p>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // ==========================================
+        // DATI TABELLA COMPARATIVA FILTRABILE
+        // ==========================================
+        const tableData = [
+            { item: "Sito Statico", cat: "web", desc: "Pagine fisse in HTML, senza database, costi molto bassi", example: "Sito vetrina informativo" },
+            { item: "Sito Dinamico", cat: "web", desc: "Interagisce con l'utente, usa database e linguaggi (PHP, JS, ASP)", example: "Negozio e-commerce" },
+            { item: "Sito Responsivo", cat: "web", desc: "Si adatta automaticamente alla grandezza dello schermo", example: "Leggibile su smartphone e PC" },
+            { item: "Hosting vs Housing", cat: "web", desc: "Hosting = server condiviso economico; Housing = server fisico esclusivo", example: "Hosting per piccole aziende" },
+            { item: "Errore 404", cat: "web", desc: "Codice di errore del server quando la pagina richiesta non esiste", example: "Link rotto o pagina spostata" },
+            { item: "SEO & Indicizzazione", cat: "web", desc: "Indicizzazione = inserimento nel motore; SEO = regole per stare in cima", example: "Comparire primi su Google" },
+            { item: "Webmaster", cat: "ruoli", desc: "Amministra e gestisce il sito, cura posizionamento e mercato", example: "Responsabile generale del sito" },
+            { item: "Account Manager", cat: "ruoli", desc: "Si interfaccia con i clienti e gestisce i rapporti commerciali", example: "Contatto diretto con l'azienda" },
+            { item: "Copywriter", cat: "ruoli", desc: "Scrive i testi e i contenuti del sito (content manager)", example: "Redazione articoli e descrizioni" },
+            { item: "Web Designer", cat: "ruoli", desc: "Progetta l'aspetto grafico e visivo delle pagine", example: "Scelta colori, layout e font" },
+            { item: "Web Developer", cat: "ruoli", desc: "Scrive il codice delle applicazioni web e gestisce i database", example: "Sviluppo funzionalità e carrello" },
+            { item: "Web Marketer", cat: "ruoli", desc: "Si occupa della promozione e pubblicità del sito", example: "Campagne social e motori" },
+            { item: "<head> e <title>", cat: "html", desc: "Intestazione della pagina e titolo mostrato nella scheda del browser", example: "<head><title>Home</title></head>" },
+            { item: "<body>", cat: "html", desc: "Contiene tutto ciò che viene visualizzato sullo schermo", example: "<body><h1>Ciao</h1></body>" },
+            { item: "<p> vs <div>", cat: "html", desc: "Blocchi di testo: <p> aggiunge righe vuote prima/dopo, <div> no", example: "<p>Paragrafo</p> <div>Blocco</div>" },
+            { item: "<h1> ... <h6>", cat: "html", desc: "Titoli dal più grande (<h1>) al più piccolo (<h6>)", example: "<h2>Sottotitolo</h2>" },
+            { item: "<b>, <i>, <u>, <s>, <tt>", cat: "html", desc: "Grassetto, corsivo, sottolineato, sbarrato e monospaziatura", example: "<b>Testo in grassetto</b>" },
+            { item: "<br /> (Empty tag)", cat: "html", desc: "Tag vuoto senza chiusura per andare a capo", example: "Riga 1<br />Riga 2" },
+            { item: "<ul>, <ol>, <dl>", cat: "html", desc: "Liste puntate (<ul>), numerate (<ol>) e di definizione (<dl>)", example: "<ul><li>Voce</li></ul>" }
+        ];
+
+        // ==========================================
+        // DATI QUIZ GUIDATO (15 DOMANDE)
+        // ==========================================
+        const quizQuestions = [
+           
+            {
+                q: "1. Che cos'è esattamente il linguaggio HTML?",
+                options: [
+                    "Un linguaggio di marcatura che serve a strutturare le pagine web.",
+                    "Un programma per disegnare fotografie.",
+                    "Un sistema operativo per computer."
+                ],
+                correct: 0,
+                hint: "HTML significa Hyper Text Markup Language: usa i 'marcatori' (tag) per organizzare testi e immagini."
+            },
+            {
+                q: "2. Cosa significa che l'HTML 'non è case sensitive'?",
+                options: [
+                    "Che non si possono scrivere lettere maiuscole.",
+                    "Che il browser non fa differenza tra tag scritti in maiuscolo o in minuscolo.",
+                    "Che funziona solo se il computer è acceso."
+                ],
+                correct: 1,
+                hint: "Scrivere &lt;BODY&gt; o &lt;body&gt; per il browser ha lo stesso identico significato!"
+            },
+            
+			            {
+			    q: "3. Qual è la differenza principale tra il tag <p> e il tag <div>?",
+			    options: [
+			        "Il tag <p> aggiunge un margine verticale (spazio) prima e dopo il testo, mentre <div> no.",
+			        "Il tag <p> serve solo per le immagini.",
+			        "Il tag <div> non ha bisogno del tag di chiusura."
+			    ],
+			    correct: 0,
+			    hint: "Entrambi creano blocchi di contenuto, ma <p> (paragrafo) lascia uno spazio vuoto sopra e sotto per impostazione predefinita."
+			},
+            {
+                q: "4. Quale codice esadecimale corrisponde al colore BIANCO?",
+                options: [
+                    "#000000",
+                    "#FFFFFF",
+                    "#123456"
+                ],
+                correct: 1,
+                hint: "#FFFFFF rappresenta la massima luminosità di Rosso, Verde e Blu (Bianco), mentre #000000 è il Nero."
+            },
+            
+				           {
+				  q: "5. Quale tag si usa per creare un elenco puntato (non numerato)?",
+				  options: [
+				    "<ol> (Ordered List)",
+				    "<ul> (Unordered List)",
+				    "<br> (Break)"
+				  ],
+				  correct: 1,
+				  hint: "<ul> sta per Unordered List (elenco puntato), mentre <ol> sta per Ordered List (elenco numerato)."
+				},
+				{
+				  q: "6. Dove si scrive il tag <title> che dà il nome alla scheda del browser?",
+				  options: [
+				    "Dentro la sezione <head>",
+				    "Dentro la sezione <body>",
+				    "Alla fine del documento, dopo </html>"
+				  ],
+				  correct: 0,
+				  hint: "Il tag <title> fa parte delle informazioni dell'intestazione, quindi va sempre dentro <head> ... </head>."
+				},
+				{
+				  q: "7. Quale tra questi è un Empty Tag (tag vuoto) che NON ha bisogno di chiusura?",
+				  options: [
+				    "<h1>",
+				    "<br>",
+				    "<p>"
+				  ],
+				  correct: 1,
+				  hint: "<br> serve solo ad andare a capo riga (e come <img> non racchiude testo), quindi non ha tag di chiusura."
+				},
+
+			         {
+			    q: "8. Quale attributo del tag <a> indica l'indirizzo della pagina da aprire?",
+			    options: [
+			        "src",
+			        "align",
+			        "href"
+			    ],
+			    correct: 2,
+			    hint: 'Si scrive <a href="indirizzo">Testo del link</a>, mentre "src" si usa per le immagini (<img>).'
+			},
+
+                        
+            
+            
+            {
+                q: "9. Quale tag HTML aggiunge automaticamente una riga vuota prima e dopo un blocco di testo?",
+                options: [
+                    "Il tag <div>",
+                    "Il tag <p>",
+                    "Il tag <title>"
+                ],
+                correct: 1,
+                hint: "<p> sta per Paragrafo e lascia spazio sopra e sotto; <div> invece non lascia righe vuote."
+            },
+            {
+                q: "10. Quale coppia di tag si usa all'interno di un elenco di definizione (<dl>)?",
+                options: [
+                    "<li> e <br />",
+                    "<dt> (termine) e <dd> (definizione)",
+                    "<head> e <body>"
+                ],
+                correct: 1,
+                hint: "Nel tag <dl> (Definition List), <dt> indica il termine e <dd> la sua definizione."
+            },
+            
+            
+           
+            {
+                q: "11. Quale tra questi NON è un vantaggio garantito dalla creazione di un sito web aziendale?",
+                options: [
+                    "Offrire visibilità ovunque e sempre.",
+                    "L'azzeramento delle spese fiscali.",
+                    "Conferire prestigio all'azienda."
+                ],
+                correct: 1,
+                hint: "Ricorda il riquadro rosso nel Modulo 1: il web dà visibilità, prestigio ed e-commerce, ma non cancella le tasse!"
+            },
+            {
+                q: "12. Qual è la differenza principale tra un sito web statico e uno dinamico?",
+                options: [
+                    "Il sito statico mostra pagine fisse senza database; il sito dinamico interagisce con l'utente e usa un database.",
+                    "Il sito statico funziona solo sugli smartphone, mentre quello dinamico solo sui computer.",
+                    "Il sito statico non usa mai il linguaggio HTML."
+                ],
+                correct: 0,
+                hint: "Statico = fermo (solo lettura in HTML); Dinamico = cambia in base alle richieste dell'utente (e-commerce, ricerche)."
+            },
+            {
+                q: "13. Quando si progetta un sito aziendale, qual è la PRIMA domanda da porsi?",
+                options: [
+                    "Quale colore usare per lo sfondo?",
+                    "A quali utenti è rivolto il sito?",
+                    "Quante immagini inserire nel footer?"
+                ],
+                correct: 1,
+                hint: "Prima di scegliere grafica o codice bisogna sempre sapere chi leggerà il sito (principianti, esperti o web surfer)."
+            },
+            {
+                q: "14. Cosa indica l'Errore 404 restituito dal web server?",
+                options: [
+                    "Il server non riesce a trovare la pagina richiesta.",
+                    "Il computer dell'utente è spento.",
+                    "Il sito ha raggiunto il primo posto su Google."
+                ],
+                correct: 0,
+                hint: "404 = Pagina non trovata sul web server."
+            },
+            
+        ];
+
+        // ==========================================
+        // STATO APPLICAZIONE, MODALITÀ DSA E TTS
+        // ==========================================
+        let completedModules = new Set(JSON.parse(localStorage.getItem('web_html_dsa_completed') || '[]'));
+        let activeModuleId = null;
+        let currentTableFilter = 'tutti';
+        let isDsaMode = false;
+        let isSpeaking = false;
+
+        function toggleDsaMode() {
+            isDsaMode = !isDsaMode;
+            document.body.classList.toggle('dsa-mode', isDsaMode);
+            const btn = document.getElementById('btn-dsa-toggle');
+            const label = document.getElementById('dsa-btn-label');
+            if (isDsaMode) {
+                label.textContent = "Lettura Facilitata: ON";
+                btn.classList.remove('bg-indigo-50', 'text-indigo-900', 'border-indigo-200');
+                btn.classList.add('bg-amberWarm-400', 'text-slate-950', 'border-amber-500');
+                showInfoToast("Modalità DSA attivata: sfondo avorio caldo, font ingrandito e maggiore spaziatura.");
+            } else {
+                label.textContent = "Lettura Facilitata: OFF";
+                btn.classList.add('bg-indigo-50', 'text-indigo-900', 'border-indigo-200');
+                btn.classList.remove('bg-amberWarm-400', 'text-slate-950', 'border-amber-500');
+            }
+        }
+
+        function saveProgress() {
+            localStorage.setItem('web_html_dsa_completed', JSON.stringify(Array.from(completedModules)));
+            updateProgressUI();
+            renderModules();
+        }
+
+        function updateProgressUI() {
+            const count = completedModules.size;
+            const total = modulesData.length;
+            const pct = Math.round((count / total) * 100);
+            document.getElementById('progress-label').textContent = `${count}/${total} completati`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        function resetProgress() {
+            completedModules.clear();
+            saveProgress();
+            showInfoToast("Avanzamento azzerato.");
+        }
+
+        function toggleModuleComplete(id, event) {
+            if (event) event.stopPropagation();
+            if (completedModules.has(id)) {
+                completedModules.delete(id);
+            } else {
+                completedModules.add(id);
+            }
+            saveProgress();
+        }
+
+        function renderModules() {
+            const grid = document.getElementById('modules-grid');
+            grid.innerHTML = modulesData.map(mod => {
+                const isDone = completedModules.has(mod.id);
+                return `
+                    <article onclick="openTheoryModal(${mod.id})" class="card-hover cursor-pointer bg-white rounded-2xl border-2 ${isDone ? 'border-sky-500 bg-sky-50/20' : 'border-slate-200'} p-6 flex flex-col justify-between shadow-sm relative group">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="w-10 h-10 rounded-xl ${isDone ? 'bg-sky-600 text-white' : 'bg-indigoBrand-900 text-amberWarm-400'} font-display font-extrabold text-base flex items-center justify-center shadow-sm transition-colors">
+                                    ${mod.id}
+                                </span>
+                                <div class="p-2 rounded-xl ${isDone ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-indigo-900 group-hover:bg-indigo-50'} transition-colors">
+                                    ${mod.icon}
+                                </div>
+                            </div>
+
+                            <h3 class="font-display font-bold text-lg text-slate-900 group-hover:text-indigo-800 transition-colors mb-2 leading-snug">
+                                ${mod.title}
+                            </h3>
+                            <p class="text-slate-600 text-sm leading-relaxed mb-5">
+                                ${mod.shortDesc}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <label onclick="toggleModuleComplete(${mod.id}, event)" class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm font-bold ${isDone ? 'text-sky-700' : 'text-slate-600 hover:text-slate-900'}">
+                                <span class="w-5 h-5 rounded-md border-2 ${isDone ? 'bg-sky-500 border-sky-500 text-white' : 'border-slate-300 bg-white'} flex items-center justify-center transition">
+                                    ${isDone ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                                </span>
+                                <span>Completato</span>
+                            </label>
+
+                            <span class="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 group-hover:translate-x-1 transition-transform">
+                                Apri schema &rarr;
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // MODALE TEORIA + SINTESI VOCALE (TTS)
+        // ==========================================
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            const label = document.getElementById('tts-label');
+            if (label) label.textContent = "Ascolta";
+        }
+
+        function toggleSpeakModal() {
+            if (!('speechSynthesis' in window)) {
+                showInfoToast("Il tuo browser non supporta la sintesi vocale.");
+                return;
+            }
+            if (isSpeaking) {
+                stopSpeech();
+                return;
+            }
+            const title = document.getElementById('modal-title').innerText;
+            const bodyText = document.getElementById('modal-body').innerText;
+            const utterance = new SpeechSynthesisUtterance(`${title}. ${bodyText}`);
+            utterance.lang = 'it-IT';
+            utterance.rate = 0.95; // Leggermente più scandito per facilitare l'ascolto
+            utterance.onend = () => {
+                isSpeaking = false;
+                document.getElementById('tts-label').textContent = "Ascolta";
+            };
+            isSpeaking = true;
+            document.getElementById('tts-label').textContent = "Stop Audio";
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function openTheoryModal(id) {
+            stopSpeech();
+            const mod = modulesData.find(m => m.id === id);
+            if (!mod) return;
+            activeModuleId = id;
+
+            if (!completedModules.has(id)) {
+                completedModules.add(id);
+                saveProgress();
+            }
+
+            document.getElementById('modal-badge').textContent = mod.id;
+            document.getElementById('modal-title').textContent = mod.title;
+            document.getElementById('modal-body').innerHTML = mod.theory;
+            document.getElementById('modal-checkbox').checked = completedModules.has(id);
+
+            const nextBtn = document.getElementById('modal-next-btn');
+            if (id < modulesData.length) {
+                nextBtn.textContent = `Modulo ${id + 1} →`;
+                nextBtn.onclick = () => openTheoryModal(id + 1);
+            } else {
+                nextBtn.textContent = `Vai alla Palestra HTML →`;
+                nextBtn.onclick = () => {
+                    closeTheoryModal();
+                    openChallengeModal('simulator');
+                };
+            }
+
+            const modal = document.getElementById('theory-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTheoryModal() {
+            stopSpeech();
+            const modal = document.getElementById('theory-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleCurrentModuleFromModal() {
+            if (!activeModuleId) return;
+            toggleModuleComplete(activeModuleId);
+        }
+
+        // ==========================================
+        // TABELLA COMPARATIVA FILTRABILE
+        // ==========================================
+        function filterTable(category) {
+            currentTableFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-indigoBrand-900', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`btn-filter-${category}`);
+            activeBtn.classList.add('bg-indigoBrand-900', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600');
+            renderTable();
+        }
+
+        function renderTable() {
+            const query = document.getElementById('table-search').value.toLowerCase().trim();
+            const tbody = document.getElementById('comparison-tbody');
+
+            const filtered = tableData.filter(row => {
+                const matchesCat = currentTableFilter === 'tutti' || row.cat === currentTableFilter;
+                const matchesQuery = !query || Object.values(row).some(val => val.toLowerCase().includes(query));
+                return matchesCat && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-500">Nessun elemento trovato con i criteri selezionati.</td></tr>`;
+                return;
+            }
+
+            const badgeMap = {
+                web: { label: "Web & Rete", cls: "bg-sky-100 text-sky-900" },
+                ruoli: { label: "Figure Web", cls: "bg-amber-100 text-amber-900" },
+                html: { label: "Tag HTML", cls: "bg-indigo-100 text-indigo-900" }
+            };
+
+            tbody.innerHTML = filtered.map(row => {
+                const b = badgeMap[row.cat];
+                return `
+                    <tr class="hover:bg-indigo-50/40 transition-colors">
+                        <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap font-mono text-xs sm:text-sm">
+                            ${escapeHtml(row.item)}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${b.cls}">${b.label}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-800">${row.desc}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-indigo-900 bg-slate-50/70">${escapeHtml(row.example)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // ==========================================
+        // PALESTRA VISUALE HTML + QUIZ
+        // ==========================================
+        function openChallengeModal(tab = 'simulator') {
+            const modal = document.getElementById('challenge-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            switchChallengeTab(tab);
+            updateHtmlBuilder();
+            renderQuiz();
+        }
+
+        function closeChallengeModal() {
+            const modal = document.getElementById('challenge-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchChallengeTab(tab) {
+            const simPanel = document.getElementById('panel-simulator');
+            const quizPanel = document.getElementById('panel-quiz');
+            const simBtn = document.getElementById('tab-sim-btn');
+            const quizBtn = document.getElementById('tab-quiz-btn');
+
+            if (tab === 'simulator') {
+                simPanel.classList.remove('hidden');
+                quizPanel.classList.add('hidden');
+                simBtn.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-amberWarm-400 text-slate-950 transition";
+                quizBtn.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-slate-800 text-slate-300 hover:text-white transition";
+            } else {
+                quizPanel.classList.remove('hidden');
+                simPanel.classList.add('hidden');
+                quizBtn.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-amberWarm-400 text-slate-950 transition";
+                simBtn.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-bold bg-slate-800 text-slate-300 hover:text-white transition";
+            }
+        }
+
+        function updateHtmlBuilder() {
+            const hTag = document.getElementById('builder-heading').value;
+            const fmtTag = document.getElementById('builder-format').value;
+            const [alignVal, colorHex] = document.getElementById('builder-align').value.split('|');
+            const listTag = document.getElementById('builder-list').value;
+
+            let listCode = "";
+            let listPreview = "";
+
+            if (listTag === "ul") {
+                listCode = `  <ul>
+    <li>Web Designer</li>
+    <li>Web Developer</li>
+  </ul>`;
+                listPreview = `<ul class="list-disc pl-5 text-sm"><li>Web Designer</li><li>Web Developer</li></ul>`;
+            } else if (listTag === "ol") {
+                listCode = `  <ol>
+    <li>Analisi del progetto</li>
+    <li>Sviluppo codice</li>
+  </ol>`;
+                listPreview = `<ol class="list-decimal pl-5 text-sm"><li>Analisi del progetto</li><li>Sviluppo codice</li></ol>`;
+            } else {
+                listCode = `  <dl>
+    <dt>HTML</dt>
+    <dd>Linguaggio di marcatura</dd>
+  </dl>`;
+                listPreview = `<dl class="text-sm"><dt class="font-bold">HTML</dt><dd class="pl-4 text-slate-600">Linguaggio di marcatura</dd></dl>`;
+            }
+
+            const rawCode = `<html>
+<head>
+  <title>Il Mio Sito Aziendale</title>
+</head>
+<body>
+  <${hTag} align="${alignVal}">Benvenuti in Azienda</${hTag}>
+  <p>
+    <font color="${colorHex}">
+      <${fmtTag}>Creiamo siti responsivi!</${fmtTag}>
+    </font><br />
+    Contattaci online.
+  </p>
+${listCode}
+</body>
+</html>`;
+
+            document.getElementById('builder-code-output').textContent = rawCode;
+
+            const sizeMap = { h1: "text-2xl font-extrabold", h2: "text-lg font-bold", h6: "text-xs font-bold uppercase" };
+            const alignMap = { left: "text-left", center: "text-center", right: "text-right" };
+
+            document.getElementById('builder-preview-output').innerHTML = `
+                <div class="${sizeMap[hTag]} ${alignMap[alignVal]} text-slate-900 border-b border-slate-100 pb-2">
+                    Benvenuti in Azienda
+                </div>
+                <p class="text-sm leading-relaxed">
+                    <span style="color: ${colorHex};">
+                        <${fmtTag}>Creiamo siti responsivi!</${fmtTag}>
+                    </span><br />
+                    Contattaci online.
+                </p>
+                <div class="pt-1">${listPreview}</div>
+            `;
+        }
+
+        // ==========================================
+        // GESTIONE QUIZ DI VERIFICA
+        // ==========================================
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            document.getElementById('quiz-result').classList.add('hidden');
+
+            container.innerHTML = quizQuestions.map((item, qIdx) => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <p class="font-display font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(item.q)}</p>
+                    <div class="space-y-2">
+                        ${item.options.map((opt, oIdx) => `
+                            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border-2 border-slate-200 hover:border-indigo-400 cursor-pointer text-xs sm:text-sm transition">
+                                <input type="radio" name="quiz-q-${qIdx}" value="${oIdx}" class="mt-0.5 w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                <span class="font-medium text-slate-800">${escapeHtml(opt)}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="quiz-fb-${qIdx}" class="hidden text-xs sm:text-sm p-3 rounded-xl"></div>
+                </div>
+            `).join('') + `
+                <button onclick="evaluateQuiz()" class="w-full py-3.5 rounded-xl bg-indigoBrand-900 hover:bg-indigo-800 text-white font-display font-bold text-sm sm:text-base shadow-md transition">
+                    Controlla le Risposte
+                </button>
+            `;
+        }
+
+        function evaluateQuiz() {
+            let score = 0;
+            quizQuestions.forEach((item, qIdx) => {
+                const selected = document.querySelector(`input[name="quiz-q-${qIdx}"]:checked`);
+                const fb = document.getElementById(`quiz-fb-${qIdx}`);
+                fb.classList.remove('hidden');
+
+                if (selected && parseInt(selected.value) === item.correct) {
+                    score++;
+                    fb.className = "text-xs sm:text-sm p-3 rounded-xl bg-emerald-100 text-emerald-950 font-medium border border-emerald-300";
+                    fb.innerHTML = `&#10004; <strong>Esatto!</strong> ${escapeHtml(item.hint)}`;
+                } else {
+                    fb.className = "text-xs sm:text-sm p-3 rounded-xl bg-amber-100 text-amber-950 font-medium border border-amber-300";
+                    fb.innerHTML = `&#128161; <strong>Ripassiamo insieme:</strong> ${escapeHtml(item.hint)}`;
+                }
+            });
+
+            const resBox = document.getElementById('quiz-result');
+            resBox.classList.remove('hidden');
+            resBox.innerHTML = `
+                <div class="text-xs uppercase tracking-wider text-amberWarm-300 font-bold">Risultato della Verifica</div>
+                <div class="font-display font-extrabold text-3xl">${score} / ${quizQuestions.length} Risposte Corrette</div>
+                <p class="text-sm text-indigo-100">${score >= 5 ? "Ottimo risultato! Hai fissato tutti i concetti chiave sul Web e sull'HTML." : "Buon lavoro! Leggi i suggerimenti nei riquadri gialli e riprova quando vuoi."}</p>
+            `;
+            resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // ==========================================
+        // TOAST & AVVIO
+        // ==========================================
+        let toastTimeout;
+        function showInfoToast(msg) {
+            const toast = document.getElementById('info-toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('hidden'), 4500);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeTheoryModal();
+                closeChallengeModal();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateProgressUI();
+            renderModules();
+            renderTable();
+        });
+    </script>
+</body>
+</html>

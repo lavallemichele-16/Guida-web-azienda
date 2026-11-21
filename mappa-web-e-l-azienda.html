@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mappa Mentale Interattiva — Markmap Studio</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; font-family: "Inter", system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #1e293b; user-select: none; }
+    html.dark body { background-color: #0f172a; color: #f1f5f9; }
+    svg { width: 100%; height: 100%; display: block; cursor: grab; }
+    svg:active { cursor: grabbing; }
+    .mm-node-content { display: inline-flex; align-items: center; gap: 6px; line-height: 1.35; font-size: 13.5px; white-space: nowrap; }
+    .mm-node-label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .mm-node-label .katex-display { display: inline-block !important; margin: 0 2px !important; }
+    .mm-node-content code { font-family: "JetBrains Mono", monospace; font-size: 0.85em; padding: 1px 5px; border-radius: 4px; background: rgba(148, 163, 184, 0.2); }
+    .mm-node-content a { text-decoration: underline; font-weight: 500; }
+    .toolbar { position: fixed; bottom: 16px; right: 16px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(203, 213, 225, 0.8); box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12); backdrop-filter: blur(8px); z-index: 20; }
+    html.dark .toolbar { background: rgba(30, 41, 59, 0.92); border-color: rgba(51, 65, 85, 0.8); }
+    .toolbar button { border: none; background: transparent; color: inherit; padding: 6px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .toolbar button:hover { background: rgba(99, 102, 241, 0.14); color: #6366f1; }
+    .popover { position: fixed; z-index: 30; width: 300px; background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px; box-shadow: 0 20px 35px rgba(15, 23, 42, 0.18); font-size: 12.5px; line-height: 1.5; }
+    html.dark .popover { background: #1e293b; color: #f1f5f9; border-color: #334155; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <svg id="mindmapSvg"></svg>
+  <div class="toolbar">
+    <button id="expandAllBtn" title="Espandi tutti i livelli">Espandi tutto</button>
+    <button id="collapseAllBtn" title="Comprimi al primo livello">Comprimi</button>
+    <button id="zoomOutBtn" title="Riduci zoom">−</button>
+    <span id="zoomLabel" style="font-family:monospace;font-size:12px;min-width:42px;text-align:center;">100%</span>
+    <button id="zoomInBtn" title="Aumenta zoom">+</button>
+    <button id="fitBtn" title="Adatta allo schermo">Adatta</button>
+    <button id="themeBtn" title="Cambia tema Chiaro/Scuro">🌓</button>
+  </div>
+  <div id="notePopover" class="popover hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700;">
+      <span id="noteTitle">Nota</span>
+      <button id="closeNoteBtn" style="border:none;background:none;color:inherit;cursor:pointer;font-size:15px;">✕</button>
+    </div>
+    <div id="noteBody"></div>
+  </div>
+  <script>
+    const INITIAL_DATA = {"markdown":"# 🌐 Il Web e l'Azienda\n\n## 💡 Concetti Base\n- **Sito web**: insieme di pagine collegate da link ipertestuali\n- **Vantaggi azienda**: prestigio, e-commerce, visibilità $24/7$ (NON azzera spese fiscali)\n- **Database**: memorizza e recupera dati in modo strutturato\n- **Usabilità**: facilità di comprensione e navigazione\n- **Responsivo**: si adatta automaticamente allo schermo\n\n## 🔄 Tipi di Siti Web\n- **Statici**:\n  - Pagine fisse, solo lettura/visualizzazione\n  - NO database, costi bassi\n  - Browser chiede $\\implies$ Server invia file `HTML`\n- **Dinamici**:\n  - Interazione attiva (e-commerce, ricerche, login)\n  - SÌ database $+$ linguaggi complessi (`PHP`, `ASP`, `JavaScript`)\n\n## ❓ 5 Domande di Progettazione\n1. **Utenti**: principianti, esperti o *web surfer*\n2. **Messaggio**: cosa comunicare (*modello del bar*: cose e persone)\n3. **Struttura**: percorsi e gerarchia pagine\n4. **Pubblicazione**: dominio $+$ hosting/housing\n5. **Pubblicità**: indicizzazione, SEO, web marketing\n\n## 🗂️ Struttura del Sito\n- **Multisequenziale**: ordine logico, cronologico o alfabetico\n- **A Griglia**: schema ordinato a tabella\n- **Gerarchica**: struttura ad albero (Livello $0$ = Home Page)\n\n## 🚀 Pubblicazione, Rete e SEO\n- **Dominio**: indirizzo unico (es. `blog.miosito.net`)\n  - $1^\\circ$ livello (TLD): `.it`, `.com`, `.net`\n  - $2^\\circ$ livello: nome sito (`miosito`)\n  - $3^\\circ$ livello: sottodominio/sezione (`blog`)\n- **Hosting vs Housing**:\n  - **Hosting**: server condiviso, economico, gestione semplice\n  - **Housing**: server fisico esclusivo, per alto traffico\n- **Rete e Protocolli**:\n  - **Web Server**: computer che ospita le pagine\n  - **HTTP**: protocollo di trasmissione pagine\n  - **Errore $404$**: pagina non trovata sul server\n- **Visibilità**:\n  - **Indicizzazione**: inserimento nel database del motore di ricerca\n  - **SEO**: regole per salire nei risultati di ricerca\n\n## 🛠️ 5 Fasi di Realizzazione\n1. **Analisi**: architettura del progetto\n2. **Web Design**: mappa sito $+$ layout (`Header`, `Contenuto`, `Sidebar`, `Footer`)\n3. **Visual Design**: grafica e stile\n4. **Sviluppo**: scrittura codice\n5. **Pubblicazione**: messa online e manutenzione\n\n## 👥 Figure Professionali\n- **Webmaster**: gestisce sito e studia il mercato\n- **Account manager**: rapporti commerciali con clienti\n- **Copywriter**: scrive i testi\n- **Web designer**: progetta grafica e aspetto visivo\n- **Web developer**: scrive codice e gestisce database\n- **Web marketer**: promuove il sito","layout":"tree","visualTheme":"cards","fontScale":1.6,"darkMode":false,"collapsedIds":["node_2_1_💡_Concetti_","node_2_7_🔄_Tipi_di_S","node_7_8_Statici:","node_7_12_Dinamici:","node_2_15_❓_5_Domande_","node_2_21_🗂️_Struttur","node_2_25_🚀_Pubblicaz","node_7_26_Dominio:_ind","node_7_30_Hosting_vs_H","node_7_33_Rete_e_Proto","node_7_37_Visibilità:","node_2_40_🛠️_5_Fasi_d","node_2_46_👥_Figure_Pr"]};
+    const BRANCH_COLORS = ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#06b6d4", "#8b5cf6", "#f43f5e", "#14b8a6"];
+    const state = {
+      markdown: INITIAL_DATA.markdown,
+      layout: INITIAL_DATA.layout || "tree",
+      visualTheme: INITIAL_DATA.visualTheme || "classic",
+      fontScale: Number(INITIAL_DATA.fontScale) || 1,
+      darkMode: Boolean(INITIAL_DATA.darkMode),
+      collapsedIds: new Set(INITIAL_DATA.collapsedIds || []),
+      rootData: null
+    };
+    function getFontSizePx(depth) { const b = depth === 0 ? 15.5 : depth === 1 ? 14 : 13; return (b * state.fontScale).toFixed(2) + "px"; }
+    const svg = d3.select("#mindmapSvg");
+    const svgEl = document.getElementById("mindmapSvg");
+    const zoomGroup = svg.append("g");
+    const linksGroup = zoomGroup.append("g");
+    const nodesGroup = zoomGroup.append("g");
+    const zoomBehavior = d3.zoom().scaleExtent([0.15, 3.5]).on("zoom", (event) => {
+      zoomGroup.attr("transform", event.transform);
+      document.getElementById("zoomLabel").textContent = Math.round(event.transform.k * 100) + "%";
+      hidePopover();
+    });
+    svg.call(zoomBehavior);
+    function renderLatexFormula(tex, displayMode) {
+      if (typeof katex !== "undefined") {
+        try { return katex.renderToString(tex.trim(), { displayMode: displayMode, throwOnError: false, strict: false, trust: true }); } catch (e) {}
+      }
+      return displayMode ? "<div>$$" + tex + "$$</div>" : "<code>$" + tex + "$</code>";
+    }
+    function formatInlineMarkdown(text) {
+      const richPlaceholders = [];
+      let processed = text
+        .replace(/\$\$([\s\S]+?)\$\$/g, function(_, tex) { const idx = richPlaceholders.length; richPlaceholders.push(renderLatexFormula(tex, true)); return "%%RICH" + idx + "%%"; })
+        .replace(/(?<!\\)\$([^$\n]+?)(?<!\\)\$/g, function(_, tex) { const idx = richPlaceholders.length; richPlaceholders.push(renderLatexFormula(tex, false)); return "%%RICH" + idx + "%%"; })
+        .replace(/!\[badge:(?:([a-zA-Z]+):)?([^\]]+)\]/gi, function(_, c, l) { const idx = richPlaceholders.length; richPlaceholders.push("<span style=\"display:inline-flex;align-items:center;padding:1px 7px;border-radius:9999px;font-size:10.5px;font-weight:700;background:#e0e7ff;color:#3730a3;border:1px solid #a5b4fc;\">" + l + "</span>"); return "%%RICH" + idx + "%%"; })
+        .replace(/!\[([^\]]*)\]\(((?:https?:\/\/|data:image\/|blob:)[^\s)]+)\)/gi, function(_, alt, url) { const idx = richPlaceholders.length; const isBadge = /shields\.io|badgen\.net|badge/i.test(url); const style = isBadge ? "height:20px;border-radius:4px;vertical-align:middle;" : "max-height:52px;max-width:140px;border-radius:8px;object-fit:cover;vertical-align:middle;"; richPlaceholders.push("<img src=\"" + url + "\" alt=\"" + (alt || "") + "\" style=\"" + style + "\" />"); return "%%RICH" + idx + "%%"; })
+        .replace(/\[badge:(?:([a-zA-Z]+):)?([^\]]+)\]/gi, function(_, c, l) { const idx = richPlaceholders.length; richPlaceholders.push("<span style=\"display:inline-flex;align-items:center;padding:1px 7px;border-radius:9999px;font-size:10.5px;font-weight:700;background:#e0e7ff;color:#3730a3;border:1px solid #a5b4fc;\">" + l + "</span>"); return "%%RICH" + idx + "%%"; });
+      let html = processed.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      html = html.replace(new RegExp(String.fromCharCode(96) + "([^" + String.fromCharCode(96) + "]+)" + String.fromCharCode(96), "g"), "<code>$1</code>");
+      html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "<a href=\"$2\" target=\"_blank\" rel=\"noopener noreferrer\" onclick=\"event.stopPropagation()\">$1</a>");
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/__([^_]+)__/g, "<strong>$1</strong>");
+      html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/_([^_]+)_/g, "<em>$1</em>");
+      html = html.replace(/~~([^~]+)~~/g, "<del style=\"opacity:0.6\">$1</del>");
+      return html.replace(/%%RICH(\d+)%%/g, function(_, idx) { return richPlaceholders[Number(idx)] || ""; });
+    }
+    function createNodeObject(text, depth, index, checkbox) {
+      const cleanLabel = text.replace(/[*_\[\]()$\{}]/g, "");
+      return { id: "node_" + depth + "_" + index + "_" + cleanLabel.slice(0, 12).replace(/\s+/g, "_"), rawText: text, html: formatInlineMarkdown(text), checkbox: checkbox !== undefined ? checkbox : null, notes: [], children: [], color: "#6366f1" };
+    }
+    function assignBranchColor(node, color) { node.color = color; if (node.children) node.children.forEach(function(c) { assignBranchColor(c, color); }); }
+    function parseMarkdownToTree(mdText) {
+      const lines = mdText.split(/\r?\n/); let root = null; const headingStack = []; const listStack = []; let lastNode = null; let nodeCounter = 0;
+      for (let idx = 0; idx < lines.length; idx++) {
+        const rawLine = lines[idx]; const trimmed = rawLine.trim(); if (!trimmed) continue;
+        if (trimmed.startsWith(">")) { if (lastNode) lastNode.notes.push(trimmed.replace(/^>\s?/, "")); continue; }
+        const hMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
+        if (hMatch) {
+          const level = hMatch[1].length; const node = createNodeObject(hMatch[2].trim(), level, nodeCounter++);
+          if (level === 1 && !root) { root = node; headingStack.length = 0; headingStack.push({ level: 1, node: root }); listStack.length = 0; }
+          else {
+            if (!root) { root = createNodeObject("Mappa Mentale", 1, nodeCounter++); headingStack.push({ level: 1, node: root }); }
+            while (headingStack.length && headingStack[headingStack.length - 1].level >= level) headingStack.pop();
+            const parent = headingStack.length ? headingStack[headingStack.length - 1].node : root;
+            parent.children.push(node); headingStack.push({ level: level, node: node }); listStack.length = 0;
+          }
+          lastNode = node; continue;
+        }
+        const lMatch = rawLine.match(/^(\s*)(?:[-*+]|\d+\.)\s+(.+)$/);
+        if (lMatch) {
+          const indent = lMatch[1].replace(/\t/g, "  ").length; let content = lMatch[2].trim(); let checkbox = null;
+          const cbMatch = content.match(/^\[( |x|X)\]\s+(.*)$/);
+          if (cbMatch) { checkbox = cbMatch[1].toLowerCase() === "x"; content = cbMatch[2].trim(); }
+          if (!root) { root = createNodeObject("Mappa Mentale", 1, nodeCounter++); headingStack.push({ level: 1, node: root }); }
+          const baseHeading = headingStack.length ? headingStack[headingStack.length - 1].node : root;
+          const node = createNodeObject(content, 7, nodeCounter++, checkbox);
+          while (listStack.length && listStack[listStack.length - 1].indent >= indent) listStack.pop();
+          const parent = listStack.length ? listStack[listStack.length - 1].node : baseHeading;
+          parent.children.push(node); listStack.push({ indent: indent, node: node }); lastNode = node; continue;
+        }
+        if (!root) { root = createNodeObject(trimmed, 1, nodeCounter++); headingStack.push({ level: 1, node: root }); lastNode = root; }
+        else if (lastNode) { lastNode.notes.push(trimmed); }
+      }
+      if (!root) root = createNodeObject("Mappa Mentale", 1, 0);
+      root.color = "#4f46e5";
+      root.children.forEach(function(child, idx) { assignBranchColor(child, BRANCH_COLORS[idx % BRANCH_COLORS.length]); });
+      return root;
+    }
+    const measureDiv = document.createElement("div");
+    measureDiv.style.cssText = "position:fixed;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;";
+    document.body.appendChild(measureDiv);
+    function measureNodeSize(nodeData, depth) {
+      const isRoot = depth === 0; const fontSize = getFontSizePx(depth); const fontWeight = isRoot ? "700" : depth === 1 ? "600" : "400";
+      const padding = state.visualTheme === "cards" ? (isRoot ? "10px 16px" : "7px 12px") : (isRoot ? "8px 14px" : "4px 8px");
+      const cb = nodeData.checkbox !== null ? "<span style=\"display:inline-block;width:14px;height:14px;margin-right:4px;\"></span>" : "";
+      const nb = nodeData.notes && nodeData.notes.length ? "<span style=\"display:inline-block;width:18px;height:16px;margin-left:4px;\"></span>" : "";
+      measureDiv.innerHTML = "<div class=\"mm-node-content\" style=\"font-size:" + fontSize + ";font-weight:" + fontWeight + ";padding:" + padding + ";white-space:nowrap;\">" + cb + "<span class=\"mm-node-label\">" + nodeData.html + "</span>" + nb + "</div>";
+      const rect = measureDiv.firstElementChild.getBoundingClientRect();
+      return { width: Math.max(68, Math.ceil(rect.width) + 10), height: Math.max(32, Math.ceil(rect.height) + 6) };
+    }
+    function countDescendants(node) { if (!node.children || !node.children.length) return 0; let sum = node.children.length; for (const c of node.children) sum += countDescendants(c); return sum; }
+    function cloneWithCollapse(node) {
+      const isCollapsed = state.collapsedIds.has(node.id); const hiddenCount = countDescendants(node);
+      return { ...node, isCollapsed: isCollapsed, hiddenCount: hiddenCount, children: (isCollapsed || !node.children || !node.children.length) ? null : node.children.map(cloneWithCollapse) };
+    }
+    function computeHorizontalLayout(hierarchy, dir) {
+      const vGapSame = 18, vGapDiff = 30, hGap = 64;
+      function shiftY(n, dy) { if (!n.children) return; n.children.forEach(function(c) { c.posY += dy; shiftY(c, dy); }); }
+      function layoutSub(node, topY) {
+        const selfH = (node.nodeHeight || 36) + 10;
+        if (!node.children || !node.children.length) { node.subtreeHeight = selfH; node.posY = topY + selfH / 2; return; }
+        let curY = topY;
+        node.children.forEach(function(c, i) { if (i > 0) { const pK = node.children[i - 1].children && node.children[i - 1].children.length > 0; const cK = c.children && c.children.length > 0; curY += (pK || cK) ? vGapDiff : vGapSame; } layoutSub(c, curY); curY += c.subtreeHeight; });
+        const span = curY - topY, center = (node.children[0].posY + node.children[node.children.length - 1].posY) / 2;
+        if (selfH > span) { shiftY(node, (selfH - span) / 2); node.subtreeHeight = selfH; node.posY = topY + selfH / 2; } else { node.subtreeHeight = span; node.posY = center; }
+      }
+      layoutSub(hierarchy, 0); const offY = hierarchy.posY;
+      hierarchy.eachBefore(function(d) {
+        d.posY -= offY; d.side = dir;
+        const badgeSpace = (d.parent && d.parent.data && d.parent.data.hiddenCount > 0 && d.parent.depth > 0) ? 14 : 0;
+        d.posX = !d.parent ? 0 : d.parent.posX + dir * ((d.parent.nodeWidth || 100) / 2 + (d.nodeWidth || 100) / 2 + hGap + badgeSpace);
+      });
+    }
+    function render(shouldFit) {
+      const root = parseMarkdownToTree(state.markdown); state.rootData = root; const visibleRoot = cloneWithCollapse(root);
+      const hierarchy = d3.hierarchy(visibleRoot, function(d) { return d.children; });
+      hierarchy.each(function(d) { const sz = measureNodeSize(d.data, d.depth); d.nodeWidth = sz.width; d.nodeHeight = sz.height; });
+      let allNodes = [], allLinks = [];
+      if (state.layout === "bilateral") {
+        const rootNode = d3.hierarchy(visibleRoot, function() { return null; }); const rSz = measureNodeSize(rootNode.data, 0);
+        rootNode.nodeWidth = rSz.width; rootNode.nodeHeight = rSz.height; rootNode.posX = 0; rootNode.posY = 0; rootNode.side = 0; allNodes.push(rootNode);
+        const right = [], left = []; (visibleRoot.children || []).forEach(function(c, i) { (i % 2 === 0 ? right : left).push(c); });
+        const buildSide = function(list, side) {
+          if (!list.length) return;
+          const sub = d3.hierarchy({ ...visibleRoot, children: list }, function(d) { return d.children; });
+          sub.each(function(d) { const s = measureNodeSize(d.data, d.depth); d.nodeWidth = s.width; d.nodeHeight = s.height; });
+          computeHorizontalLayout(sub, side);
+          sub.descendants().forEach(function(d) { if (d.depth === 0) return; d.side = side; allNodes.push(d); allLinks.push({ source: d.depth === 1 ? rootNode : d.parent, target: d }); });
+        };
+        buildSide(right, 1); buildSide(left, -1);
+      } else if (state.layout === "org") {
+        const hGapSame = 24, hGapDiff = 40, vGap = 56;
+        function shiftX(n, dx) { if (!n.children) return; n.children.forEach(function(c) { c.posX += dx; shiftX(c, dx); }); }
+        function layoutOrg(node, leftX) {
+          const selfW = (node.nodeWidth || 100) + 12;
+          if (!node.children || !node.children.length) { node.subtreeWidth = selfW; node.posX = leftX + selfW / 2; return; }
+          let curX = leftX;
+          node.children.forEach(function(c, i) { if (i > 0) { const pK = node.children[i - 1].children && node.children[i - 1].children.length > 0; const cK = c.children && c.children.length > 0; curX += (pK || cK) ? hGapDiff : hGapSame; } layoutOrg(c, curX); curX += c.subtreeWidth; });
+          const span = curX - leftX, center = (node.children[0].posX + node.children[node.children.length - 1].posX) / 2;
+          if (selfW > span) { shiftX(node, (selfW - span) / 2); node.subtreeWidth = selfW; node.posX = leftX + selfW / 2; } else { node.subtreeWidth = span; node.posX = center; }
+        }
+        layoutOrg(hierarchy, 0); const offX = hierarchy.posX; const maxH = [];
+        hierarchy.each(function(d) { const h = (d.nodeHeight || 36) + 14; if (!maxH[d.depth] || h > maxH[d.depth]) maxH[d.depth] = h; });
+        const yDepth = [0]; for (let i = 1; i < maxH.length; i++) yDepth[i] = yDepth[i - 1] + maxH[i - 1] / 2 + maxH[i] / 2 + vGap;
+        hierarchy.eachBefore(function(d) { d.side = 0; d.posX -= offX; d.posY = yDepth[d.depth] || 0; });
+        allNodes = hierarchy.descendants(); allLinks = hierarchy.links();
+      } else {
+        computeHorizontalLayout(hierarchy, 1); allNodes = hierarchy.descendants(); allLinks = hierarchy.links();
+      }
+      const linkSel = linksGroup.selectAll("path.mm-link").data(allLinks, function(d) { return d.source.data.id + "->" + d.target.data.id; });
+      linkSel.exit().remove();
+      linkSel.enter().append("path").attr("class", "mm-link").attr("fill", "none").merge(linkSel).style("opacity", 0.85).attr("stroke", function(d) { return d.target.data.color || "#6366f1"; }).attr("stroke-width", function(d) { return Math.max(1.6, 3.2 - d.target.depth * 0.45); }).attr("stroke-linecap", "round").attr("d", function(d) {
+        const s = d.source, t = d.target;
+        if (state.layout === "org") { const sy = s.posY + (s.nodeHeight || 36) / 2, ty = t.posY - (t.nodeHeight || 36) / 2, my = (sy + ty) / 2; return "M " + s.posX + " " + sy + " C " + s.posX + " " + my + ", " + t.posX + " " + my + ", " + t.posX + " " + ty; }
+        const dir = t.side >= 0 ? 1 : -1; const isClassic = state.visualTheme === "classic";
+        const sx = s.posX + dir * ((s.nodeWidth || 80) / 2); const sy = (isClassic && s.depth > 0) ? s.posY + (s.nodeHeight || 32) / 2 - 1 : s.posY;
+        const tx = t.posX - dir * ((t.nodeWidth || 80) / 2); const ty = isClassic ? t.posY + (t.nodeHeight || 32) / 2 - 1 : t.posY; const mx = (sx + tx) / 2;
+        return "M " + sx + " " + sy + " C " + mx + " " + sy + ", " + mx + " " + ty + ", " + tx + " " + ty;
+      });
+      const nodeSel = nodesGroup.selectAll("g.mm-node").data(allNodes, function(d) { return d.data.id; });
+      nodeSel.exit().remove();
+      const nodeEnter = nodeSel.enter().append("g").attr("class", "mm-node").style("cursor", "pointer");
+      nodeEnter.append("foreignObject").attr("class", "mm-fo").style("overflow", "visible");
+      const badgeEnter = nodeEnter.append("g").attr("class", "mm-badge"); badgeEnter.append("circle").attr("r", 9).attr("stroke-width", 1.8);
+      const merged = nodeEnter.merge(nodeSel);
+      merged.on("click", function(ev, d) { ev.stopPropagation(); if (d.depth === 0 || !d.data.hiddenCount) return; if (state.collapsedIds.has(d.data.id)) state.collapsedIds.delete(d.data.id); else state.collapsedIds.add(d.data.id); render(false); }).attr("transform", function(d) { return "translate(" + d.posX + "," + d.posY + ")"; });
+      merged.each(function(d) {
+        const g = d3.select(this); const w = d.nodeWidth, h = d.nodeHeight, isRoot = d.depth === 0, color = d.data.color || "#6366f1", isDark = state.darkMode, fSize = getFontSizePx(d.depth);
+        const fo = g.select("foreignObject.mm-fo").attr("x", -w / 2).attr("y", -h / 2).attr("width", w).attr("height", h);
+        let boxStyle = "width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:12px;";
+        if (isRoot) boxStyle += "background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:700;font-size:" + fSize + ";padding:8px 14px;";
+        else if (state.visualTheme === "cards") boxStyle += "background:" + (isDark ? "#1e293b" : "#fff") + ";color:" + (isDark ? "#f1f5f9" : "#1e293b") + ";border:1.5px solid " + color + ";padding:6px 11px;font-size:" + fSize + ";font-weight:" + (d.depth === 1 ? "600" : "400") + ";";
+        else if (state.visualTheme === "minimal") boxStyle += "background:transparent;color:" + (isDark ? "#e2e8f0" : "#1e293b") + ";padding:4px 8px;font-size:" + fSize + ";font-weight:" + (d.depth === 1 ? "600" : "400") + ";";
+        else boxStyle += "background:transparent;color:" + (isDark ? "#f1f5f9" : "#1e293b") + ";border-bottom:2.5px solid " + color + ";border-radius:0;padding:2px 8px 4px 8px;font-size:" + fSize + ";font-weight:" + (d.depth === 1 ? "600" : "400") + ";";
+        const cbHtml = d.data.checkbox === null ? "" : (d.data.checkbox ? "<span style=\"display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;background:#10b981;color:#fff;font-size:10px;flex-shrink:0;\">✓</span>" : "<span style=\"display:inline-block;width:15px;height:15px;border-radius:4px;border:1.8px solid " + color + ";flex-shrink:0;\"></span>");
+        const noteHtml = (d.data.notes && d.data.notes.length) ? "<button type=\"button\" class=\"mm-note-btn\" style=\"margin-left:3px;padding:0 3px;border:none;background:transparent;font-size:12px;cursor:pointer;\">📝</button>" : "";
+        fo.html("<div xmlns=\"http://www.w3.org/1999/xhtml\" class=\"mm-node-content\" style=\"" + boxStyle + "\">" + cbHtml + "<span class=\"mm-node-label\" style=\"" + (d.data.checkbox ? "text-decoration:line-through;opacity:0.65;" : "") + "\">" + d.data.html + "</span>" + noteHtml + "</div>");
+        const nBtn = fo.node().querySelector(".mm-note-btn");
+        if (nBtn) nBtn.addEventListener("click", function(ev) { ev.stopPropagation(); const pop = document.getElementById("notePopover"); document.getElementById("noteTitle").innerHTML = d.data.html; document.getElementById("noteBody").innerHTML = d.data.notes.map(function(l) { return "<p style=\"margin:4px 0;\">" + formatInlineMarkdown(l) + "</p>"; }).join(""); pop.classList.remove("hidden"); const r = ev.currentTarget.getBoundingClientRect(); pop.style.left = Math.min(window.innerWidth - 320, Math.max(16, r.left)) + "px"; pop.style.top = Math.min(window.innerHeight - 190, r.bottom + 8) + "px"; });
+        const badge = g.select("g.mm-badge");
+        if (isRoot || !d.data.hiddenCount) badge.style("display", "none");
+        else { badge.style("display", null); const bx = state.layout === "org" ? 0 : (d.side >= 0 ? 1 : -1) * (w / 2 + 7); const by = state.layout === "org" ? h / 2 + 6 : (state.visualTheme === "classic" ? (h / 2 - 1) : 0); badge.attr("transform", "translate(" + bx + "," + by + ")"); badge.select("circle").attr("fill", d.data.isCollapsed ? color : (isDark ? "#1e293b" : "#ffffff")).attr("stroke", color); }
+      });
+      if (shouldFit) requestAnimationFrame(function() { fitScreen(false); });
+    }
+    function fitScreen(animate) {
+      const b = zoomGroup.node().getBBox(); const p = svgEl.getBoundingClientRect(); if (!b.width || !b.height) return;
+      const scale = Math.min(1.25, Math.max(0.2, Math.min((p.width - 100) / b.width, (p.height - 100) / b.height)));
+      const t = d3.zoomIdentity.translate(p.width / 2 - scale * (b.x + b.width / 2), p.height / 2 - scale * (b.y + b.height / 2)).scale(scale);
+      if (animate) svg.transition().duration(350).call(zoomBehavior.transform, t); else svg.call(zoomBehavior.transform, t);
+    }
+    function hidePopover() { document.getElementById("notePopover").classList.add("hidden"); }
+    document.getElementById("closeNoteBtn").onclick = hidePopover; svg.on("click", hidePopover);
+    document.getElementById("zoomInBtn").onclick = function() { svg.transition().duration(200).call(zoomBehavior.scaleBy, 1.25); };
+    document.getElementById("zoomOutBtn").onclick = function() { svg.transition().duration(200).call(zoomBehavior.scaleBy, 0.8); };
+    document.getElementById("fitBtn").onclick = function() { fitScreen(true); };
+    document.getElementById("expandAllBtn").onclick = function() { state.collapsedIds.clear(); render(true); };
+    document.getElementById("collapseAllBtn").onclick = function() { state.collapsedIds.clear(); const collapseRec = function(n) { (n.children || []).forEach(function(c) { if (c.children && c.children.length) { state.collapsedIds.add(c.id); collapseRec(c); } }); }; if (state.rootData) collapseRec(state.rootData); render(true); };
+    document.getElementById("themeBtn").onclick = function() { state.darkMode = !state.darkMode; document.documentElement.classList.toggle("dark", state.darkMode); render(false); };
+    render(true);
+    window.addEventListener("resize", function() { fitScreen(false); });
+  </script>
+</body>
+</html>
